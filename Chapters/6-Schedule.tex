@@ -13,11 +13,11 @@ A continuación se detallarán las actividades del proyecto de título, las cual
             \item \textbf{Preprocesamiento y normalización}: Implementación de los filtros de limpieza textual (stop words, minúsculas, lematización) y diseño del diccionario léxico-semántico para la normalización de los nombres de asignaturas.
         \end{enumerate}
     
-    \item \textbf{Etapa 2 - Modelamiento, agrupamiento y evaluación}
+    \item \textbf{Etapa 2 - Modelamiento, asignación semántica y evaluación}
         \begin{enumerate}
             \item \textbf{Vectorización y embeddings}: Evaluación empírica de las representaciones textuales vectoriales comparando representaciones dispersas (TF-IDF) y densas (FastText, BETO, Sentence-Transformers).
-            \item \textbf{Agrupamiento (Clustering)}: Calibración y ejecución de algoritmos K-Means, DBSCAN y agrupamiento jerárquico sobre el corpus de asignaturas normalizadas.
-            \item \textbf{Evaluación de clústeres}: Medición de la calidad de los agrupamientos aplicando métricas de evaluación intrínseca (coeficiente de Silueta e índice de Davies-Bouldin) y análisis de estabilidad ante perturbaciones.
+            \item \textbf{Asignación Semántica}: Cálculo de similitud de coseno entre asignaturas, estándares ACM/IEEE y vacantes laborales, y calibración empírica del umbral $\tau$ sobre el corpus etiquetado.
+            \item \textbf{Evaluación}: Medición de la calidad de la asignación directa contra la etiqueta manual mediante Exactitud (\textit{Accuracy}) y F1 macro (\textit{macro-F1}), junto con la concordancia de cobertura por programa.
         \end{enumerate}
     
     \item \textbf{Etapa 3 - Alineación, visualización y validación final}

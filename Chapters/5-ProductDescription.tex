@@ -79,8 +79,8 @@ A continuación se presenta el pseudocódigo formal que describe el funcionamien
 
 El marco de validación se compone de cuatro componentes complementarios:
 \begin{enumerate}[label=\alph*)]
-	\item \textbf{Evaluación Cuantitativa Intrínseca y Externa:} Validación geométrica con Silhouette ($\ge 0.25$) y Davies-Bouldin ($< 1.50$), y validación externa contra las 18 áreas del estándar ACM mediante el curado manual de las 747 asignaturas como etiqueta de referencia (\textit{ground truth}), exigiendo $\text{ARI} \ge 0.35$, $\text{NMI} \ge 0.40$ y $\text{Purity} \ge 0.70$.
-	\item \textbf{Análisis de Estabilidad por Bootstrap:} Evaluación de consistencia algorítmica ($B = 100$ iteraciones sobre subconjuntos aleatorios del 80\%–90\% del corpus) asegurando $\text{ARI}_{\text{estabilidad}} \ge 0.75$.
+	\item \textbf{Evaluación Cuantitativa de Asignación Directa:} Validación de la asignación semántica de cada asignatura al área ACM más similar (top-1) contra la etiqueta manual de referencia (\textit{ground truth}), midiendo Exactitud (\textit{Accuracy}) y F1 macro (\textit{macro-F1}).
+	\item \textbf{Calibración de Umbral y Concordancia de Cobertura:} Calibración empírica del umbral de similitud $\tau$ sobre los datos etiquetados (reemplazando umbrales fijos) y contraste directo entre la cobertura automática por programa y la cobertura derivada de las etiquetas manuales.
 	\item \textbf{Evaluación Cualitativa por Panel de Expertos:} Revisión por un panel independiente de 3 expertos académicos/industriales evaluando la coherencia pedagógica con una concordancia inter-evaluador $\kappa \ge 0.60$.
 	\item \textbf{Evaluación de Usabilidad y Despliegue del Dashboard:} Verificación de latencia interactiva $< 2.0$ segundos en la plataforma React para garantizar su efectividad en reuniones de comisiones académicas.
 \end{enumerate}
