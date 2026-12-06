@@ -30,14 +30,6 @@
 \usepackage{caption}
 \usepackage{enumitem}
 
-\usepackage{fancyhdr}
-\fancypagestyle{cartastyle}{
-	\fancyhf{}
-	\renewcommand{\headrulewidth}{0pt}
-	\renewcommand{\footrulewidth}{0.4pt}
-	\fancyfoot[C]{\footnotesize \color{gray} * Nota: Se utilizó el modelo Gemini 3.6 Flash (Medium) para la redacción del texto y no para el proceso de pensamiento/razonamiento.}
-}
-
 % Enlaces cliqueables en el PDF (citas, índice, figuras, etc.)
 \usepackage[hidelinks]{hyperref}
 \newcommand{\appendixnumberline}[1]{\makebox[5.5em][l]{#1}}
@@ -125,7 +117,11 @@
 El presente trabajo corresponde a un proyecto de \textbf{desarrollo} enfocado en caracterizar y analizar cuantitativamente las diferencias existentes en los programas de Ingeniería Informática en Chile mediante un enfoque de análisis computacional de mallas curriculares y perfiles de egreso declarados. Se propone un método computacional basado en procesamiento de lenguaje natural (Sentence-BERT) para la representación vectorial semántica de las asignaturas de las mallas y las competencias declaradas en los perfiles de egreso, proyectando en un mismo espacio vectorial latente ($\mathbb{R}^d$) los dos objetos curriculares declarados, las \textit{Knowledge Areas} de los estándares internacionales de referencia (ACM/IEEE CS2013 y CC2020) y las competencias demandadas por el mercado laboral local extraídas de 200 vacantes de LinkedIn estratificadas entre empresas del sector tecnológico y empresas no-TI. La cobertura curricular se calcula a nivel de asignatura mediante asignación directa al área más similar y un umbral calibrado empíricamente sobre el corpus etiquetado. Para evaluar la validez del método, se utiliza la anotación manual de las asignaturas como etiqueta de referencia (\textit{ground truth}) midiendo Exactitud (\textit{Accuracy}) y F1 macro (\textit{macro-F1}), junto con la concordancia entre la cobertura automática y la cobertura de referencia por programa y una evaluación cualitativa por un panel independiente de 3 expertos. Finalmente, el pipeline algorítmico y sus resultados analíticos se operacionalizan en un tablero de control interactivo (\textit{dashboard}) en React concebido como una herramienta de apoyo a la toma de decisiones para comités y gestores académicos.\\
 
 \noindent
-\textbf{Palabras claves}: Educación en Ingeniería, Algoritmos de agrupamiento, Procesamiento de lenguaje natural, Mallas curriculares, Minería de textos, Alineación curricular.
+\textbf{Palabras claves}: Educación en Ingeniería, Procesamiento de lenguaje natural, Mallas curriculares, Minería de textos, Alineación curricular.
+
+\vspace{0.5cm}
+\noindent
+{\footnotesize \color{gray} * Nota: Se utilizó inteligencia artificial generativa como apoyo en la redacción del texto y no en el proceso de pensamiento ni razonamiento.}
 
 \newpage
 \tableofcontents

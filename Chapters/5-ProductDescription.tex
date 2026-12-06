@@ -10,15 +10,15 @@ El producto se estructura en un pipeline computacional compuesto por cinco fases
 \begin{enumerate}[label=\arabic*.]
 	\item \textbf{Fase 1: Adquisición y Preprocesamiento:} Ingesta de mallas curriculares, perfiles de egreso declarados, estándares y vacantes; limpieza de texto, remoción de \textit{stop words} académicas y lematización.
 	\item \textbf{Fase 2: Generación de Embeddings Contextuales:} Vectorización multilingüe mediante \textit{Sentence-Transformers} (SBERT/MPNet) proyectando los textos en un espacio vectorial común $\mathbb{R}^d$, y reducción dimensional con UMAP/t-SNE.
-	\item \textbf{Fase 3: Modelamiento y Agrupamiento Semántico:} Ejecución de la estrategia tripartita de \textit{clustering} (K-Means, Jerárquico y DBSCAN) para la identificación de patrones estructurales y asignaturas atípicas.
-	\item \textbf{Fase 4: Comparación y Cálculo de Brechas:} Generación de matrices de similitud de coseno ($\cos \theta$), tasas de cobertura ($\% \text{Cobertura}$) e índices de brecha semántica.
+	\item \textbf{Fase 3: Asignación Semántica Directa:} Asignación de cada asignatura a su área de conocimiento CS2023 más similar (top-1) y a las áreas/ofertas que superen el umbral $\tau$ calibrado empíricamente sobre el corpus etiquetado.
+	\item \textbf{Fase 4: Comparación y Cálculo de Brechas:} Cálculo de cobertura curricular a nivel de asignatura sobre las 17 áreas oficiales de CS2023, cobertura frente a vacantes LinkedIn y coherencia malla-perfil.
 	\item \textbf{Fase 5: Despliegue en Dashboard React:} Exportación de matrices en formato JSON y renderización de mapas semánticos e indicadores interactivos.
 \end{enumerate}
 
 La recolección de insumos contempla tres dimensiones rigurosamente delimitadas:
 \begin{itemize}
-	\item \textbf{Dimensión Académica Nacional:} 16 mallas curriculares (747 asignaturas) e itinerarios formativos vigentes (2018–2026), junto a los perfiles de egreso declarados por las universidades (Anexo C).
-	\item \textbf{Dimensión Normativa Internacional:} Las 18 \textit{Knowledge Areas} y taxonomías de los estándares ACM/IEEE CS2013 y CC2020 \citep{cc2020_task_force_computing_2020}.
+	\item \textbf{Dimensión Académica Nacional:} 16 mallas curriculares (746 asignaturas) e itinerarios formativos vigentes (2018–2026), junto a los perfiles de egreso declarados por las universidades (Anexo C).
+	\item \textbf{Dimensión Normativa Internacional:} Las 17 \textit{Knowledge Areas} oficiales de ACM/IEEE CS2023 (complementadas con 6 categorías auxiliares para formación general).
 	\item \textbf{Dimensión Mercado Laboral:} $N = 200$ convocatorias de empleo recolectadas de LinkedIn (2024–2026), estratificadas formalmente entre empresas del \textit{Sector Tecnológico (Mundo TI)} y empresas del \textit{Sector No-TI} (banca, minería, retail, servicios públicos) (Anexo D).
 \end{itemize}
 
