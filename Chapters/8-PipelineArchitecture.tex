@@ -1,0 +1,66 @@
+\section{Arquitectura del Pipeline Computacional}
+\label{sec:arquitectura}
+
+\subsection{Justificación del enfoque de representación}
+\label{sec:arquitectura_justificacion}
+
+La elección de Sentence-BERT multilingüe responde a las limitaciones documentadas de las representaciones léxicas clásicas (TF-IDF, bolsa de palabras) para capturar sinonimia y relaciones semánticas complejas \citep{naseem_comprehensive_2021}. La evidencia empírica muestra que las representaciones distribuidas superan a la bolsa de palabras en tareas de mapeo curricular (medida F $0.571$ vs.\ $0.333$) \citep{miura_automated_2021}, y que los enfoques basados en transformadores y \textit{retrieval-augmented generation} (RAG) son hoy los de mejor desempeño en analítica curricular \citep{cristea_course_2025}. Frente a soluciones léxicas como SkillNER/TF-IDF \citep{russell_e_mapping_2024}, a clasificadores supervisados que exigen un costoso etiquetado manual \citep{fan_identifying_2023} o a diccionarios estáticos sin profundidad semántica \citep{constantinov_preliminary_2015}, un modelo multilingüe permite proyectar conjuntamente los objetos curriculares en español e inglés dentro de un mismo espacio vectorial.
+
+\subsection{Diseño modular y flujo de datos}
+\label{sec:arquitectura_modulos}
+
+El método computacional se materializa en un paquete Python (\texttt{ml\_pipeline}) organizado de forma modular, con una separación estricta entre la capa de datos, la representación vectorial, el agrupamiento y las métricas de alineación. El flujo de alto nivel se describe en cinco etapas correlativas:
+
+\begin{enumerate}[label=\arabic*.]
+	\item \textbf{Ingesta:} lectura del corpus estructurado desde SQLite (asignaturas, perfiles, taxonomía ACM y ofertas).
+	\item \textbf{Embeddings:} codificación de los textos mediante Sentence-BERT multilingüe. Los nombres de asignaturas se codifican en lote; los textos largos (perfiles de egreso, alcance temático de las \textit{Knowledge Areas} y descripciones de vacantes) se trocean en ventanas de $128$ tokens y se promedian sus embeddings para evitar truncamiento.
+	\item \textbf{Agrupamiento tripartito:} barrido de $k$ para K-Means, agrupamiento jerárquico (Ward) con número de clústeres igual a las clases del \textit{ground truth}, y HDBSCAN para detección de ruido/outliers.
+	\item \textbf{Evaluación híbrida:} métricas intrínsecas (Silhouette, Davies-Bouldin), externas (ARI, NMI, Pureza), estabilidad por bootstrap y proyección UMAP 2D.
+	\item \textbf{Alineación y exportación:} matrices de coseno asignaturas$\times$ACM y asignaturas$\times$LinkedIn, cobertura por programa, coseno malla-perfil, y consolidación de artefactos (\texttt{resumen\_evaluacion.json}, \texttt{dashboard\_data.json}).
+\end{enumerate}
+
+\subsection{Pseudocódigo del método}
+\label{sec:arquitectura_algoritmo}
+
+El Algoritmo~\ref{alg:pipeline_mallas} formaliza la secuencia de procesamiento efectivamente implementada en \texttt{main.py}:
+
+\begin{algorithm}[htbp]
+	\caption{Pipeline de análisis curricular: embeddings, agrupamiento y alineación semántica}
+	\label{alg:pipeline_mallas}
+	\small
+	\begin{algorithmic}[1]
+		\Require Asignaturas $\mathcal{A}$, perfiles de egreso $\mathcal{P}$, taxonomía ACM $\mathcal{T}$, ofertas laborales $\mathcal{O}$; modelo SBERT $\mathcal{E}$; rango $[K_{\min}, K_{\max}]$; umbral de cobertura $\tau$
+		\Ensure Etiquetas de agrupamiento, métricas de evaluación y matrices de alineación $S$
+		\Statex
+		\State \textbf{Fase 1 --- Ingesta:} cargar $\mathcal{A}, \mathcal{P}, \mathcal{T}, \mathcal{O}$ desde SQLite
+		\State \textbf{Fase 2 --- Embeddings (SBERT):}
+		\State $\mathbf{V}_{\mathcal{A}} \leftarrow \mathcal{E}.\text{encode}(\mathcal{A}.\text{nombre})$ \Comment{asignaturas, en lote}
+		\State $\mathbf{V}_{\mathcal{P}}, \mathbf{V}_{\mathcal{T}}, \mathbf{V}_{\mathcal{O}} \leftarrow \text{chunkMean}(\mathcal{E}, \cdot)$ \Comment{textos largos, ventana de 128 tokens}
+		\Statex
+		\State \textbf{Fase 3 --- Agrupamiento sobre $\mathbf{V}_{\mathcal{A}}$:}
+		\For{$k \in [K_{\min}, K_{\max}]$}
+		\State calcular $\text{Silhouette}(\text{KMeans}(\mathbf{V}_{\mathcal{A}}, k))$
+		\EndFor
+		\State $k^* \leftarrow \arg\max_k \text{Silhouette}$; \quad $L_{\text{km}} \leftarrow \text{KMeans}(\mathbf{V}_{\mathcal{A}}, k^*)$
+		\State $L_{\text{hier}} \leftarrow \text{Ward}(\mathbf{V}_{\mathcal{A}}, n_{\text{clusters}} = n_{\text{gt}})$ \Comment{$n_{\text{gt}}=22$ clases ACM activas}
+		\State $L_{\text{hdbscan}} \leftarrow \text{HDBSCAN}(\mathbf{V}_{\mathcal{A}})$ \Comment{aisla asignaturas atípicas ($-1$)}
+		\Statex
+		\State \textbf{Fase 4 --- Evaluación híbrida:}
+		\State $m_{\text{intr}} \leftarrow \{\text{Silhouette}, \text{Davies-Bouldin}\}$; \quad $m_{\text{ext}} \leftarrow \{\text{ARI}, \text{NMI}, \text{Pureza}\}$ vs.\ \textit{ground truth}
+		\State $\text{estabilidad} \leftarrow \text{ARI}_{\text{bootstrap}}$; \quad $\mathbf{U} \leftarrow \text{UMAP}(\mathbf{V}_{\mathcal{A}})$
+		\Statex
+		\State \textbf{Fase 5 --- Alineación y exportación:}
+		\For{cada programa $p \in \mathcal{P}$}
+		\State $\bar{\mathbf{v}}_p \leftarrow \frac{1}{|\mathcal{A}_p|} \sum_{a \in \mathcal{A}_p} \mathbf{v}_a$
+		\State $S_{\text{ACM}}(p) \leftarrow \text{cobertura}(\cos(\bar{\mathbf{v}}_p, \mathbf{V}_{\mathcal{T}}), \tau)$
+		\State $S_{\text{Link}}(p) \leftarrow \text{cobertura}(\cos(\bar{\mathbf{v}}_p, \mathbf{V}_{\mathcal{O}}), \tau)$
+		\State $S_{\text{Perfil}}(p) \leftarrow \cos(\bar{\mathbf{v}}_p, \mathbf{V}_{\mathcal{P}_p})$
+		\EndFor
+		\State Exportar CSV/JSON (resultados, barrido de $k$, dashboard) y figuras
+	\end{algorithmic}
+\end{algorithm}
+
+\subsection{Capa de datos estructurada}
+\label{sec:arquitectura_bd}
+
+El corpus se consolida en una base de datos SQLite (\texttt{tesis\_curricular.db}) con integridad referencial activa, compuesta por cinco entidades normalizadas: \texttt{taxonomia\_acm} (áreas de conocimiento), \texttt{universidades}, \texttt{programas} (con perfil de egreso oficial), \texttt{asignaturas} (con etiqueta \textit{ground truth} ACM) y \texttt{ofertas\_laborales}. La cardinalidad de cada entidad se detalla en la Sección~\ref{sec:corpus}.

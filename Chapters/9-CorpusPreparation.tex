@@ -1,0 +1,39 @@
+\section{Corpus y Preparación de Datos}
+\label{sec:corpus}
+
+\subsection{Composición del corpus}
+\label{sec:corpus_composicion}
+
+El corpus consolidado integra tres dimensiones de insumos: (a) la \textbf{dimensión académica nacional}, con 16 mallas curriculares (746 asignaturas) y sus perfiles de egreso declarados; (b) la \textbf{dimensión normativa internacional}, con la taxonomía ACM/IEEE-CS (CS2013 / CC2020) \citep{cc2020_task_force_computing_2020}; y (c) la \textbf{dimensión de mercado laboral}, con 200 vacantes de LinkedIn estratificadas formalmente entre el sector tecnológico (100) y el sector no-TI (100). La Tabla~\ref{tab:corpus_resumen} resume la cardinalidad de cada entidad. Esta configuración responde al contexto del sistema de educación superior chileno \citep{subsecretaria_de_educacion_superior_evidencias_2025} y a la necesidad de contrastar la oferta formativa con la inserción laboral real de los ingenieros en computación \citep{latuz_pina_2024}, superando los diagnósticos manuales característicos de los rediseños curriculares por competencias \citep{diaz-quezada_rediseno_2019,contreras_diseno_nodate}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\renewcommand{\baselinestretch}{1.0}\selectfont
+	\caption{Resumen cuantitativo del corpus estructurado.}
+	\label{tab:corpus_resumen}
+	\captionsetup{skip=6pt}
+	\begin{tabularx}{\textwidth}{l c X}
+		\toprule
+		\textbf{Entidad}            & \textbf{Registros} & \textbf{Descripción}                                                                   \\
+		\midrule
+		\texttt{taxonomia\_acm}     & 23                 & Áreas de conocimiento ACM/IEEE-CS (22 con asignaturas asociadas en el corpus).         \\
+		\texttt{universidades}      & 15                 & Instituciones de educación superior chilenas catalogadas.                              \\
+		\texttt{programas}          & 16                 & Carreras de Informática con perfil de egreso oficial declarado.                        \\
+		\texttt{asignaturas}        & 746                & Asignaturas con semestre/trimestre y etiqueta \textit{ground truth} ACM (0 huérfanas). \\
+		\texttt{ofertas\_laborales} & 200                & Vacantes LinkedIn (100 TI / 100 No-TI) con descripción completa.                       \\
+		\midrule
+		\textbf{Total}              & \textbf{1000}      & Registros estructurados e indexados.                                                   \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection{Marco taxonómico y distribución disciplinar}
+\label{sec:corpus_acm}
+
+Las 746 asignaturas fueron etiquetadas manualmente en las áreas de conocimiento ACM/IEEE-CS, constituyendo el \textit{ground truth} que habilita la validación externa del agrupamiento. La distribución global presenta un marcado desbalance de clases, con ``Sociedad, Ética y Profesionalismo'' (SEP, 97 asignaturas), ``Electivos/Tópicos'' (EL, 72) y ``Ciencias Exactas'' (CE, 62) como las áreas dominantes, frente a áreas de baja densidad como ``Desarrollo para Plataformas Especializadas'' (SP, 7) o ``Computación Paralela y Distribuida'' (PD, 8). Este desbalance constituye una variable metodológica relevante para la interpretación de los resultados, tal como se discute en la Sección~\ref{sec:analisis}.
+
+\subsection{Preprocesamiento aplicado}
+\label{sec:corpus_preprocesamiento}
+
+La preparación de datos comprendió: (i) normalización ortográfica y de mayúsculas de los nombres de asignatura; (ii) estructuración de los textos largos (perfiles de egreso, alcance temático de las KAs y descripciones de vacantes) con troceo en ventanas de 128 tokens para su codificación; y (iii) consolidación en SQLite con índices sobre \texttt{programa\_id}, \texttt{codigo\_acm}, \texttt{sector} y \texttt{rol\_categoria} para optimizar las consultas analíticas. La limpieza léxica avanzada (remoción de \textit{stop words} académicas y lematización) está especificada en el diseño pero su incorporación al pipeline es una de las tareas pendientes de la siguiente iteración.

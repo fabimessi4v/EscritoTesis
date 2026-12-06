@@ -1,0 +1,39 @@
+\section{Diseño del Análisis de Resultados y Validación}
+\label{sec:analisis}
+
+Esta sección define el protocolo metodológico para interpretar los resultados cuantitativos del flujo analítico una vez que la métrica de cobertura a nivel de asignatura y el etiquetado de referencia estén completamente validados. En esta etapa del trabajo de titulación, se evita formular clasificaciones o juicios sobre instituciones específicas a partir de métricas preliminares no contrastadas; en su lugar, se especifican los patrones que serán objeto de búsqueda y los criterios de validación que deberán satisfacerse antes de establecer tipologías de programas.
+
+\subsection{Agrupamientos semánticos de las asignaturas}
+\label{sec:analisis_agrupamientos}
+
+Se analizará la estructura latente del corpus de asignaturas mediante proyecciones de dimensionalidad reducida (UMAP) y particiones no supervisadas, con el propósito de identificar:
+\begin{itemize}
+    \item \textbf{Núcleos disciplinares compactos:} áreas de conocimiento con alta densidad semántica y baja dispersión interna.
+    \item \textbf{Zonas de solapamiento o baja especificidad:} asignaturas cuyos títulos o descriptores presentan ambigüedad semántica o carácter transversal (por ejemplo, electivos, talleres integradores o formación general).
+\end{itemize}
+La validez de estos agrupamientos se contrastará con la etiqueta manual de referencia (\textit{ground truth}) y con la concordancia entre dos etiquetadores independientes medida mediante el coeficiente $\kappa$ de Cohen sobre una muestra aleatoria del corpus.
+
+\subsection{Alineación con el estándar ACM/IEEE}
+\label{sec:analisis_acm}
+
+La alineación curricular con los estándares internacionales ACM/IEEE se evaluará a nivel de asignatura, asignando cada curso a las áreas de conocimiento correspondientes mediante similitud de coseno y un umbral calibrado empíricamente sobre el corpus etiquetado. El análisis buscará identificar patrones de amplitud y focalización curricular (por ejemplo, qué áreas de conocimiento presentan cobertura transversal en los programas y cuáles muestran brechas sistemáticas). Para garantizar la validez de estas lecturas, la cobertura automática por programa será contrastada directamente contra la cobertura obtenida a partir de las etiquetas manuales de referencia, midiendo Exactitud (\textit{Accuracy}) y F1 macro (\textit{macro-F1}), y restringiendo el denominador de cobertura exclusivamente a las áreas pertenecientes al estándar ACM/IEEE.
+
+\subsection{Alineación con la demanda de la industria}
+\label{sec:analisis_industria}
+
+La sintonía entre la oferta formativa y el mercado laboral se analizará comparando las representaciones vectoriales de las asignaturas frente a los requerimientos extraídos de las vacantes laborales estratificadas (sector tecnológico TI y sector no-TI). Se buscará caracterizar qué competencias demandadas por la industria encuentran correspondencia directa en las mallas curriculares y en qué dominios existen brechas de actualización. La robustez de estas métricas dependerá de la validación previa del umbral de similitud y de la incorporación de descriptores o resultados de aprendizaje de las asignaturas cuando estén disponibles, evitando sesgos derivados de comparar textos cortos (títulos) con textos extensos (avisos).
+
+\subsection{Coherencia entre malla y perfil de egreso}
+\label{sec:analisis_perfil}
+
+Se evaluará la consistencia interna de cada programa contrastando la representación semántica de su malla curricular con la de su perfil de egreso declarado. El objetivo es detectar grados de correspondencia entre lo que el programa declara formar y lo que efectivamente imparte en su plan de estudios, sin emitir valoraciones institucionales hasta contar con métricas validadas.
+
+\subsection{Protocolo de validación de patrones}
+\label{sec:analisis_sintesis}
+
+Cualquier tipología o agrupación de programas que emerja del análisis conjunto de las dimensiones anteriores (cobertura normativa, alineación con el mercado y coherencia interna) será tratada como hipótesis analítica sujeta a tres condiciones de validación:
+\begin{enumerate}
+    \item \textbf{Calibración y contraste con \textit{ground truth}:} verificación de que la cobertura automática a nivel de asignatura reproduce fielmente la cobertura derivada del etiquetado manual validado con doble anotación.
+    \item \textbf{Evaluación de representación:} medición del impacto de incorporar descriptores o programas de asignatura frente al uso exclusivo de títulos.
+    \item \textbf{Validación cualitativa por panel de expertos:} revisión independiente por parte de tres expertos del dominio académico e industrial para confirmar la pertinencia e interpretabilidad de los patrones detectados.
+\end{enumerate}

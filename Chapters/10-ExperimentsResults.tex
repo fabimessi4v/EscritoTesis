@@ -1,0 +1,173 @@
+\section{Experimentos y Resultados Preliminares}
+\label{sec:resultados}
+
+\subsection{Configuración experimental}
+\label{sec:resultados_config}
+
+La Tabla~\ref{tab:hiperparametros} documenta los hiperparámetros utilizados en esta primera pasada, centralizados en \texttt{config.py}. Los resultados descritos a continuación se obtienen ejecutando el pipeline completo sobre el corpus de la Sección~\ref{sec:corpus}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\renewcommand{\baselinestretch}{1.0}\selectfont
+	\caption{Hiperparámetros de la configuración experimental (primera pasada).}
+	\label{tab:hiperparametros}
+	\captionsetup{skip=6pt}
+	\begin{tabularx}{\textwidth}{l l X}
+		\toprule
+		\textbf{Grupo} & \textbf{Parámetro}                                & \textbf{Valor}                                                 \\
+		\midrule
+		Modelo         & \texttt{MODEL\_NAME}                              & \texttt{paraphrase-multilingual-mpnet-base-v2} (dimensión 768) \\
+		               & \texttt{DEVICE}                                   & \texttt{cuda} (fallback CPU)                                   \\
+		               & \texttt{BATCH\_SIZE}                              & 32                                                             \\
+		               & \texttt{MAX\_CHUNK\_TOKENS}                       & 128                                                            \\
+		K-Means        & \texttt{KMEANS\_K\_RANGE}                         & $k \in [5, 30]$                                                \\
+		               & \texttt{KMEANS\_N\_INIT}                          & 20                                                             \\
+		               & \texttt{KMEANS\_RANDOM\_STATE}                    & 42                                                             \\
+		Jerárquico     & \texttt{HIER\_LINKAGE}                            & Ward (afinidad euclidiana sobre vectores L2-normalizados)      \\
+		HDBSCAN        & \texttt{HDBSCAN\_MIN\_CLUSTER\_SIZE}              & 5                                                              \\
+		               & \texttt{HDBSCAN\_MIN\_SAMPLES}                    & 1                                                              \\
+		UMAP           & \texttt{UMAP\_N\_NEIGHBORS} / \texttt{MIN\_DIST}  & 15 / 0.10                                                      \\
+		Alineación     & \texttt{COSINE\_THRESHOLD}                        & 0.60                                                           \\
+		Bootstrap      & \texttt{BOOTSTRAP\_ITERS} / \texttt{SAMPLE\_FRAC} & 100 / 0.85                                                     \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection{Agrupamiento no supervisado}
+\label{sec:resultados_clustering}
+
+\subsubsection{Selección del número de clústeres para K-Means}
+\label{sec:resultados_seleccion_k}
+
+La selección de $k$ se realizó barriendo el rango $[5,30]$ y maximizando el coeficiente de Silhouette (en distancia de coseno). La Figura~\ref{fig:seleccion_k} muestra la evolución de Silhouette y Davies-Bouldin en función de $k$; la Figura~\ref{fig:silueta} presenta el diagrama de silueta de la partición óptima. Se observa que el mejor valor de Silhouette se obtiene en el \textbf{límite superior del rango} ($k=30$), lo que indica que el espacio de búsqueda no fue suficientemente amplio y constituye una señal que se retoma en la Sección~\ref{sec:analisis}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.72\textwidth]{Images/kmeans_seleccion_k.png}
+	\caption{Curva de selección de $k$ para K-Means: coeficiente de Silhouette (coseno) e índice de Davies-Bouldin en función de $k$. El mejor $k$ ($=30$) coincide con el límite superior del barrido.}
+	\label{fig:seleccion_k}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\textwidth]{Images/silueta_kmeans.png}
+	\caption{Diagrama de silueta de la partición K-Means con $k=30$. La línea punteada indica el coeficiente promedio ($0.266$).}
+	\label{fig:silueta}
+\end{figure}
+
+\subsubsection{Agrupamiento jerárquico y HDBSCAN}
+\label{sec:resultados_hier_hdbscan}
+
+El agrupamiento jerárquico aglomerativo (Ward) se fijó en 22 clústeres, igual al número de clases activas del \textit{ground truth} ACM; su estructura arborescente se muestra en la Figura~\ref{fig:dendrograma}. Por su parte, HDBSCAN (con \texttt{min\_cluster\_size}=5) produjo 43 clústeres y una fracción no despreciable de puntos marcados como ruido ($-1$), coherente con la función de este algoritmo de aislar asignaturas atípicas.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{Images/dendrograma_jerarquico.png}
+	\caption{Dendrograma del agrupamiento jerárquico aglomerativo (Ward) sobre las 746 asignaturas.}
+	\label{fig:dendrograma}
+\end{figure}
+
+\subsection{Evaluación cuantitativa}
+\label{sec:resultados_evaluacion}
+
+La Tabla~\ref{tab:metricas} consolida las métricas intrínsecas (Silhouette, Davies-Bouldin) y externas (ARI, NMI, Pureza) para los tres algoritmos, junto con los umbrales objetivo declarados en el proyecto. La Figura~\ref{fig:umap} contrasta visualmente las particiones contra el \textit{ground truth}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\renewcommand{\baselinestretch}{1.0}\selectfont
+	\caption{Métricas intrínsecas y externas de los tres algoritmos (resultados preliminares) frente a los umbrales objetivo.}
+	\label{tab:metricas}
+	\captionsetup{skip=6pt}
+	\begin{tabularx}{\textwidth}{l c c c c c c}
+		\toprule
+		\textbf{Algoritmo}                  & \textbf{Clústeres} & \textbf{Silhouette} & \textbf{Davies-Bouldin} & \textbf{ARI} & \textbf{NMI}   & \textbf{Pureza} \\
+		\midrule
+		K-Means                             & 30                 & \textbf{0.266}      & 2.016                   & 0.215        & \textbf{0.504} & 0.519           \\
+		Jerárquico (Ward)                   & 22                 & 0.218               & 2.167                   & 0.229        & 0.484          & 0.472           \\
+		HDBSCAN                             & 43                 & 0.069               & 1.705                   & 0.048        & 0.449          & 0.471           \\
+		\midrule
+		\multicolumn{1}{l}{Umbral objetivo} & ---                & $\ge 0.25$          & $< 1.50$                & $\ge 0.35$   & $\ge 0.40$     & $\ge 0.70$      \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.85\textwidth]{Images/umap_clusters.png}
+	\caption{Proyección UMAP 2D: (a) \textit{ground truth} ACM, (b) K-Means ($k=30$), (c) Jerárquico (Ward) y (d) HDBSCAN.}
+	\label{fig:umap}
+\end{figure}
+
+Además del contraste geométrico, se evaluó la \textbf{estabilidad} del agrupamiento K-Means mediante remuestreo bootstrap ($B=100$ iteraciones sobre el 85\% del corpus, comparando pares de submuestras vía ARI). El resultado obtenido es un $\text{ARI}_{\text{estabilidad}} = 0.640 \pm 0.043$, por debajo del umbral objetivo de $0.75$.
+
+\subsection{Alineación semántica con ACM e industria}
+\label{sec:resultados_alineacion}
+
+La Figura~\ref{fig:heatmap_acm} muestra la similitud de coseno entre el vector promedio de cada malla y las 23 áreas de conocimiento ACM; las Figuras~\ref{fig:heatmap_sector} y \ref{fig:heatmap_rol} descomponen la comparación contra el sector laboral y el rol, respectivamente. La Tabla~\ref{tab:cobertura} reporta, por programa, la tasa de cobertura ACM (fracción de KAs cubiertas con $\cos\theta \ge 0.60$), la tasa de cobertura LinkedIn y la alineación malla-perfil.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.88\textwidth]{Images/heatmap_malla_acm.png}
+	\caption{Similitud de coseno entre el vector promedio de cada malla curricular y las áreas de conocimiento ACM/IEEE-CS.}
+	\label{fig:heatmap_acm}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	\begin{minipage}[t]{0.38\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{Images/heatmap_malla_sector.png}
+		\caption{Similitud malla $\times$ sector laboral (TI / No-TI).}
+		\label{fig:heatmap_sector}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[t]{0.58\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{Images/heatmap_malla_rol.png}
+		\caption{Similitud malla $\times$ rol laboral.}
+		\label{fig:heatmap_rol}
+	\end{minipage}
+\end{figure}
+
+\begin{table}[ht]
+	\centering
+	\footnotesize
+	\renewcommand{\baselinestretch}{1.0}\selectfont
+	\renewcommand{\arraystretch}{0.95}
+	\caption{Cobertura semántica (ACM y LinkedIn) y alineación malla-perfil por programa.}
+	\label{tab:cobertura}
+	\captionsetup{skip=5pt}
+	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c c c c}
+		\toprule
+		\textbf{Universidad (Programa)}                         & \textbf{N\textsuperscript{o} asig.} & \textbf{Cobertura ACM} & \textbf{Cobertura LinkedIn} & \textbf{$\cos$(malla, perfil)} \\
+		\midrule
+		USACH (Ejecución en Computación e Informática)          & 42                                  & 43.5\%                 & 71.5\%                      & 0.522                          \\
+		USACH (Civil en Informática)                            & 58                                  & 52.2\%                 & 77.5\%                      & 0.575                          \\
+		U. de Chile (Civil en Computación)                      & 53                                  & 43.5\%                 & 25.5\%                      & 0.623                          \\
+		U. Andrés Bello (Computación e Informática)             & 40                                  & 56.5\%                 & 11.0\%                      & 0.605                          \\
+		U. de Magallanes (Computación e Informática)            & 40                                  & 43.5\%                 & 22.0\%                      & 0.429                          \\
+		UTEM (Informática)                                      & 43                                  & 65.2\%                 & 40.0\%                      & 0.567                          \\
+		U. de Concepción (Civil Informática)                    & 53                                  & 60.9\%                 & 13.0\%                      & 0.531                          \\
+		UTFSM (Informática)                                     & 41                                  & 43.5\%                 & 44.5\%                      & 0.553                          \\
+		PUCV (Informática)                                      & 43                                  & 52.2\%                 & 36.5\%                      & 0.558                          \\
+		DuocUC (Informática)                                    & 49                                  & 21.7\%                 & 5.0\%                       & 0.470                          \\
+		U. San Sebastián (Civil Informática)                    & 49                                  & 69.6\%                 & 73.0\%                      & 0.580                          \\
+		U. Santo Tomás (Civil Informática y Sist. Inteligentes) & 61                                  & 69.6\%                 & 20.5\%                      & 0.674                          \\
+		U. de La Frontera (Civil Informática)                   & 56                                  & 82.6\%                 & 64.5\%                      & 0.655                          \\
+		U. del Bío-Bío (Ejecución en Computación e Informática) & 45                                  & 43.5\%                 & 36.5\%                      & 0.491                          \\
+		U. de Talca (Civil en Computación)                      & 42                                  & 65.2\%                 & 63.0\%                      & 0.534                          \\
+		U. Autónoma (Informática)                               & 31                                  & 47.8\%                 & 45.5\%                      & 0.503                          \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+La Figura~\ref{fig:cobertura} compara gráficamente la cobertura ACM frente a la cobertura LinkedIn para cada programa, evidenciando perfiles formativos diferenciados (e.g., programas con alta cobertura normativa pero baja cobertura de mercado, y viceversa).
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{Images/cobertura_por_programa.png}
+	\caption{Tasa de cobertura semántica por programa frente a ACM e LinkedIn ($\cos\theta \ge 0.60$).}
+	\label{fig:cobertura}
+\end{figure}
